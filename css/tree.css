@@ -1,0 +1,213 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  padding: 2px 8px 14px;
+  color: var(--paper);
+}
+.transport, .tools { display: flex; align-items: center; gap: 6px; }
+.tools { margin-left: auto; }
+
+.toolbar .btn { color: var(--paper); border-color: rgba(247, 240, 229, 0.55); }
+.toolbar .btn:hover { background: rgba(247, 240, 229, 0.18); border-color: var(--paper); color: var(--paper); }
+
+.scrub { display: flex; align-items: center; gap: 12px; flex: 1 1 220px; min-width: 200px; }
+.scrub input { flex: 1; }
+.scrub output { min-width: 9.5em; font-weight: 800; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+.speed { display: inline-flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 700; }
+.speed input { width: 90px; }
+
+.toolbar input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: rgba(247, 240, 229, 0.25);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.toolbar input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--amber);
+  border: 2px solid var(--slate-deep);
+  border-radius: 50%;
+}
+.toolbar input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--amber);
+  border: 2px solid var(--slate-deep);
+  border-radius: 50%;
+}
+
+.tree-wrap {
+  position: relative;
+  height: clamp(420px, 62vh, 640px);
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px var(--gold);
+}
+
+#tree-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--paper);
+  background-image: repeating-conic-gradient(var(--paper-2) 0 25%, transparent 0 50%);
+  background-size: 76px 76px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#tree-svg.is-grabbing { cursor: grabbing; }
+
+.tree-notice {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  max-width: 560px;
+  padding: 8px 14px;
+  background: var(--amber);
+  color: var(--slate-deep);
+  border: 2px solid var(--slate-deep);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.legend {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 5px 12px;
+  background: rgba(247, 240, 229, 0.92);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.legend li { display: inline-flex; align-items: center; gap: 7px; }
+.legend__dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--slate-deep); }
+.legend__dot--pick { background: var(--amber); }
+.legend__dot--alt { background: var(--amber-soft); border-color: var(--amber-deep); }
+.legend__dot--now { background: var(--coral); border-color: var(--coral); }
+
+.hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.pathbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 52px;
+  padding: 14px 8px 2px;
+  color: var(--paper);
+  font-size: 0.94rem;
+}
+.pathbar__hint { color: rgba(247, 240, 229, 0.75); }
+.pathbar__chips { display: inline-flex; align-items: center; }
+.pathbar__chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  background: var(--amber);
+  color: var(--slate-deep);
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pathbar__sep { width: 12px; height: 2px; background: rgba(247, 240, 229, 0.6); }
+.pathbar__info { font-weight: 700; }
+
+.edge {
+  fill: none;
+  stroke: rgba(75, 78, 91, 0.38);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.45s var(--ease), stroke 0.25s var(--ease), opacity 0.3s var(--ease);
+}
+.edge.is-hidden { stroke-dashoffset: 1; }
+.edge.is-dim { opacity: 0.4; }
+.edge.is-longest { stroke: var(--amber-deep); stroke-opacity: 0.65; stroke-width: 2.2; }
+.edge.is-selected { stroke: var(--amber-deep); stroke-opacity: 1; stroke-width: 4; }
+.edge.is-trail { stroke: var(--slate-deep); stroke-opacity: 1; stroke-width: 3; }
+
+.node { cursor: pointer; }
+.node.is-hidden { pointer-events: none; }
+
+.node__body {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.3s var(--ease);
+}
+.node.is-hidden .node__body { transform: scale(0.3); opacity: 0; }
+.node.is-dim .node__body { opacity: 0.55; }
+
+.node__disc {
+  fill: var(--slate);
+  stroke: var(--slate-deep);
+  stroke-width: 2;
+  transition: fill 0.25s var(--ease), stroke 0.25s var(--ease);
+}
+.node__label {
+  fill: var(--paper);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  transition: fill 0.25s var(--ease);
+}
+.node__ring { fill: none; stroke: none; stroke-width: 2; }
+
+.node--root .node__disc { fill: var(--paper); stroke: var(--slate); stroke-dasharray: 3 3; }
+.node--root .node__label { fill: var(--slate); }
+
+.node.is-longest .node__disc { fill: #f6d9b6; stroke: var(--amber-deep); stroke-width: 2.4; }
+.node.is-longest .node__label { fill: var(--slate-deep); }
+
+.node.is-selected .node__disc { fill: var(--amber); stroke: var(--slate-deep); stroke-width: 2.6; }
+.node.is-selected .node__label { fill: var(--slate-deep); }
+
+.node.is-trail .node__disc { stroke: var(--ink); stroke-width: 3.4; }
+
+.node.is-active .node__disc { fill: var(--coral); stroke: var(--slate-deep); }
+.node.is-active .node__label { fill: #fff; }
+.node.is-active .node__ring { stroke: var(--coral); animation: ring 1s var(--ease) infinite; }
+
+@keyframes ring {
+  from { opacity: 0.9; transform: scale(0.8); }
+  to   { opacity: 0;   transform: scale(1.5); }
+}
+.node__ring { transform-box: fill-box; transform-origin: center; }
+
+#tree-svg.is-exporting *,
+#tree-svg.is-exporting {
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (max-width: 760px) {
+  .tools { margin-left: 0; }
+  .hint { display: none; }
+}
