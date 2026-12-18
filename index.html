@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pohon LIS: Largest Monotonically Increasing Subsequence</title>
+  <meta name="claude:search" content="Alat interaktif untuk mencari subsequence naik terpanjang (longest increasing subsequence) dari deretan bilangan. Pengguna mengetik angka, lalu melihat pohon dibangun simpul demi simpul dengan jalur terpanjang menyala oranye, memilih solusi, dan mencocokkan hasil dengan tabel DP. Tampilan bergaya papan catur kayu: latar krem bertekstur serat, panel bertab abu-abu slate dan oranye, bidak sebagai simpul.">
+  <meta name="description" content="Mencari subsequence naik terpanjang dengan membangun tree, lengkap dengan animasi langkah demi langkah dan verifikasi DP.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/tree.css">
+</head>
+<body>
+  <a class="skip-link" href="#hasil">Lewati ke hasil</a>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Pohon LIS, ke atas halaman">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="6" r="4.5"/>
+        <circle cx="7" cy="25" r="4.5"/>
+        <circle cx="25" cy="25" r="4.5"/>
+        <path d="M13.5 9.5 8.8 21M18.5 9.5 23.2 21" fill="none"/>
+      </svg>
+      <span>Pohon LIS</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Navigasi halaman">
+      <a href="#verifikasi">Verifikasi</a>
+      <a href="#cara-kerja">Cara kerja</a>
+    </nav>
+  </header>
+
+  <main class="page">
+
+    <section class="stage" aria-labelledby="judul">
+      <div class="hero">
+          <h1 id="judul">Cari urutan naik terpanjang dengan membangun pohonnya</h1>
+          <p class="lead">
+            Tiap bilangan jadi simpul. Anaknya adalah bilangan sesudahnya yang lebih besar.
+            Jalur terpanjang dari root adalah jawabannya.
+          </p>
+        </div>
+
+        <div class="stage__top">
+
+        <form id="seq-form" class="seq-form" novalidate>
+            <label class="field-label" for="seq-input">Urutan bilangan</label>
+            <textarea id="seq-input" rows="2" spellcheck="false" autocomplete="off"
+                      aria-describedby="seq-error" placeholder="Contoh: 4, 1, 13, 7, 0, 2, 8, 11, 3"></textarea>
+            <div id="seq-preview" class="preview" aria-label="Bilangan yang terbaca"></div>
+            <p id="seq-error" class="form-error" role="alert" hidden></p>
+
+            <div class="options">
+              <div class="option">
+                <span class="option__label" id="lbl-arah">Arah</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="lbl-arah">
+                  <label><input type="radio" id="dir-inc" name="direction" value="increasing" checked><span>Naik</span></label>
+                  <label><input type="radio" id="dir-dec" name="direction" value="decreasing"><span>Turun</span></label>
+                </div>
+              </div>
+              <div class="option">
+                <span class="option__label" id="lbl-sama">Nilai yang sama</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="lbl-sama">
+                  <label><input type="radio" id="ties-strict" name="ties" value="strict" checked><span>Dilarang</span></label>
+                  <label><input type="radio" id="ties-loose" name="ties" value="loose"><span>Boleh</span></label>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="chk-onlylongest">
+                <span class="switch__track" aria-hidden="true"></span>
+                <span>Hanya jalur terpanjang</span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="chk-animate" checked>
+                <span class="switch__track" aria-hidden="true"></span>
+                <span>Animasikan pohon</span>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn--primary">Cari LIS</button>
+              <label class="btn btn--ghost file-btn">
+                Impor .txt
+                <input type="file" id="file-input" accept=".txt,.csv,text/plain" class="sr-only">
+              </label>
+            </div>
+
+            <div class="random">
+              <span class="random__label">Buat acak</span>
+              <label>Jumlah <input type="number" id="rand-count" value="9" min="2" max="40" inputmode="numeric"></label>
+              <label>Dari <input type="number" id="rand-min" value="0" inputmode="numeric"></label>
+              <label>Sampai <input type="number" id="rand-max" value="20" inputmode="numeric"></label>
+              <button type="button" id="btn-random" class="btn btn--small btn--ghost">Acak</button>
+            </div>
+
+            <div class="presets" id="presets">
+              <span class="presets__label">Contoh</span>
+              <button type="button" class="pill" data-preset="slide">Dari slide</button>
+              <button type="button" class="pill" data-preset="lain">Contoh lain</button>
+              <button type="button" class="pill" data-preset="urut">Sudah naik</button>
+              <button type="button" class="pill" data-preset="turun">Selalu turun</button>
+              <button type="button" class="pill" data-preset="kembar">Ada kembar</button>
+            </div>
+            <div class="presets" id="history" hidden>
+              <span class="presets__label">Terakhir</span>
+              <span id="history-list" class="presets__list"></span>
+            </div>
+          </form>
+
+        <aside class="answer" id="hasil" aria-labelledby="judul-hasil" aria-live="polite">
+          <h2 id="judul-hasil">Hasil</h2>
+          <div id="res-chain" class="chain" aria-label="Subsequence terpanjang"></div>
+          <p id="res-summary" class="answer__summary"></p>
+          <div class="answer__nav">
+            <button type="button" id="sol-prev" class="icon-btn icon-btn--ink" aria-label="Solusi sebelumnya">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+            </button>
+            <span id="sol-label" class="answer__label"></span>
+            <button type="button" id="sol-next" class="icon-btn icon-btn--ink" aria-label="Solusi berikutnya">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+            <button type="button" id="btn-copy" class="btn btn--small btn--paper">Salin</button>
+          </div>
+          <ol id="res-all" class="solution-list" aria-label="Semua solusi"></ol>
+        </aside>
+      </div>
+
+      <div class="canvas-block" id="canvas-block">
+        <div class="toolbar">
+          <div class="transport" role="group" aria-label="Kontrol animasi">
+            <button type="button" id="btn-first" class="icon-btn" aria-label="Ke awal">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5v14L9 12z"/></svg>
+            </button>
+            <button type="button" id="btn-prev" class="icon-btn" aria-label="Mundur satu simpul">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+            </button>
+            <button type="button" id="btn-play" class="icon-btn icon-btn--play" aria-label="Putar animasi">
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            </button>
+            <button type="button" id="btn-next" class="icon-btn" aria-label="Maju satu simpul">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+            <button type="button" id="btn-last" class="icon-btn" aria-label="Ke akhir">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5v14l10-7z"/></svg>
+            </button>
+          </div>
+
+          <div class="scrub">
+            <input type="range" id="tree-progress" min="1" max="1" value="1" aria-label="Posisi animasi">
+            <output id="progress-label" for="tree-progress"></output>
+          </div>
+
+          <label class="speed">
+            <span>Kecepatan</span>
+            <input type="range" id="speed" min="1" max="10" value="6">
+          </label>
+
+          <div class="tools" role="group" aria-label="Tampilan dan ekspor">
+            <button type="button" id="btn-zoom-out" class="icon-btn" aria-label="Perkecil">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <button type="button" id="btn-zoom-in" class="icon-btn" aria-label="Perbesar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+            </button>
+            <button type="button" id="btn-fit" class="btn btn--small btn--ghost">Pas layar</button>
+            <button type="button" id="btn-svg" class="btn btn--small btn--ghost">SVG</button>
+            <button type="button" id="btn-png" class="btn btn--small btn--ghost">PNG</button>
+            <button type="button" id="btn-full" class="icon-btn" aria-label="Layar penuh">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="tree-wrap" id="tree-wrap">
+          <svg id="tree-svg" role="img"
+               aria-label="Pohon yang dibangun dari urutan masukan. Jalur terpanjang dari root ditandai oranye."></svg>
+          <p id="tree-notice" class="tree-notice" hidden></p>
+          <ul class="legend" aria-label="Keterangan warna">
+            <li><span class="legend__dot legend__dot--pick"></span>LIS terpilih</li>
+            <li><span class="legend__dot legend__dot--alt"></span>LIS lainnya</li>
+            <li><span class="legend__dot legend__dot--now"></span>Sedang dikunjungi</li>
+          </ul>
+          <p class="hint">Gulir untuk zoom, seret untuk menggeser</p>
+        </div>
+
+        <div class="pathbar" id="pathbar" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel panel--ribbon" aria-labelledby="h-ribbon">
+      <div class="panel__head">
+        <h2 id="h-ribbon">Urutan masukan</h2>
+        <p>Batang oranye adalah anggota solusi yang sedang dipilih.</p>
+      </div>
+      <div id="ribbon" class="ribbon" role="img"></div>
+    </section>
+
+    <div class="info-grid">
+      <section class="panel panel--stats" aria-labelledby="h-stats">
+        <div class="panel__head"><h2 id="h-stats">Properti pohon</h2></div>
+        <dl class="stats">
+          <div><dt>Simpul (v)</dt><dd id="stat-vertices">0</dd></div>
+          <div><dt>Sisi (ε)</dt><dd id="stat-edges">0</dd></div>
+          <div><dt>Level maksimum</dt><dd id="stat-height">0</dd></div>
+          <div><dt>Daun</dt><dd id="stat-leaves">0</dd></div>
+          <div><dt>Jumlah solusi</dt><dd id="stat-count">0</dd></div>
+          <div><dt>Simpul pohon penuh</dt><dd id="stat-full">0</dd></div>
+        </dl>
+        <p class="theorem">
+          <span id="theorem-badge" class="badge"></span>
+          <span id="theorem-text"></span>
+        </p>
+      </section>
+
+      <section class="panel panel--dp" id="verifikasi" aria-labelledby="h-dp">
+        <div class="panel__head">
+          <h2 id="h-dp">Verifikasi dengan DP</h2>
+          <p>Hasil pohon dicocokkan dengan Dynamic Programming O(n²). Sel oranye menandai panjang LIS.</p>
+        </div>
+        <div id="dp-table" class="dp-scroll" tabindex="0" aria-label="Tabel DP, bisa digeser"></div>
+        <p id="dp-verdict" class="verdict"></p>
+      </section>
+
+      <section class="panel panel--log" aria-labelledby="h-log">
+        <div class="panel__head">
+          <h2 id="h-log">Catatan langkah</h2>
+          <p>Urutan kunjungan DFS saat pohon dibangun.</p>
+        </div>
+        <ol id="log-list" class="log" tabindex="0" aria-label="Catatan langkah, bisa digulir"></ol>
+      </section>
+
+      <section class="panel panel--how" id="cara-kerja" aria-labelledby="h-how">
+        <div class="panel__head"><h2 id="h-how">Cara kerja</h2></div>
+        <ol class="steps">
+          <li>
+            <h3>Mulai dari root kosong</h3>
+            <p>Root tidak mewakili bilangan apa pun. Semua bilangan pada urutan menjadi anak root, sama seperti gambar di slide.</p>
+          </li>
+          <li>
+            <h3>Hubungkan ke bilangan yang lebih besar di belakangnya</h3>
+            <p>Anak sebuah simpul adalah setiap bilangan sesudahnya yang lebih besar. Proses diulang sampai tidak ada anak lagi, lalu simpulnya menjadi daun.</p>
+          </li>
+          <li>
+            <h3>Ambil jalur root ke daun yang paling panjang</h3>
+            <p>Setiap jalur adalah satu subsequence naik. Jalur terpanjang, tanpa menghitung root, adalah LIS. Jika ada beberapa jalur sama panjang, semuanya solusi.</p>
+          </li>
+        </ol>
+<pre class="code" aria-label="Pseudocode"><code>bangun(simpul):
+  untuk j dari simpul.indeks + 1 sampai n - 1:
+    jika simpul adalah root atau a[j] &gt; a[simpul.indeks]:
+      anak = Simpul(a[j], j)
+      bangun(anak)
+
+LIS = jalur root ke daun dengan level terdalam</code></pre>
+        <p class="complexity">
+          Jumlah simpul tree bisa mencapai 2ⁿ, jadi gambar hanya dibuat penuh sampai 600 simpul.
+          Di atas itu, aplikasi menampilkan cabang yang menuju LIS saja dan menghitung jawabannya dengan DP.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Tugas Praktikum 1, Teori Graph.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/algorithm.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
